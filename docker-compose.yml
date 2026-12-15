@@ -3,6 +3,7 @@ services:
   live_chat:
     build: .
     container_name: live_chat_app
+    image: live_chat:latest
     restart: unless-stopped
     # These ports are for internal communication only, not exposed to the host.
     # They will be accessed by the Nginx container.
