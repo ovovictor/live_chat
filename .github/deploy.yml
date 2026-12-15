@@ -23,7 +23,8 @@ jobs:
 
       - name: Save images
         run: |
-          docker save live_chat:latest nginx:latest -o images.tar
+          docker save live_chat:latest -o live_chat.tar
+          docker save nginx:latest -o nginx.tar
 
       - name: Setup SSH key
         env:
@@ -42,8 +43,9 @@ jobs:
           # Create directory if it doesn't exist
           ssh -i ~/.ssh/id_ed25519 root@$DROPLET_IP "mkdir -p /opt/live_chat"
 
-          # Copy Docker images archive
-          scp -i ~/.ssh/id_ed25519 images.tar root@$DROPLET_IP:/root/
+          # Copy Docker images
+          scp -i ~/.ssh/id_ed25519 live_chat.tar root@$DROPLET_IP:/root/
+          scp -i ~/.ssh/id_ed25519 nginx.tar root@$DROPLET_IP:/root/
 
           # Copy docker-compose.yml and nginx.conf
           scp -i ~/.ssh/id_ed25519 docker-compose.yml root@$DROPLET_IP:/opt/live_chat/
@@ -61,8 +63,9 @@ jobs:
 
             # Load Docker images
             echo "Loading Docker images..."
-            docker load -i /root/images.tar
-            rm -f /root/images.tar
+            docker load -i /root/live_chat.tar
+            docker load -i /root/nginx.tar
+            rm -f /root/live_chat.tar /root/nginx.tar
 
             # Stop and remove old containers
             echo "Stopping old containers..."
